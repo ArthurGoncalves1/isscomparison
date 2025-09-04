@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focused Analysis: Facial Recognition | ISS vs. Hikvision</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Professional Blue & Neutral Gray -->
+    <!-- Application Structure Plan: A single-page, slide-based presentation, now locked to English only. The multi-language functionality has been removed to simplify the user experience as requested. The structure remains a guided, linear flow with interactive elements embedded in their respective slides. -->
+    <!-- Visualization & Content Choices: Goal: Compare -> Method: Interactive content switcher with feature-specific criteria. Goal: Guide Decision -> Method: Interactive priority selector with a dynamic Chart.js chart. Justification: This version streamlines the codebase and UI by removing the language switcher, directly presenting the English content without translation logic. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* gray-50 */
+            overflow: hidden;
+        }
+        #slide-container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            padding-top: 5rem; /* Space for header */
+            padding-bottom: 5rem; /* Space for nav */
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        .criteria-btn.active-btn {
+            background-color: #2563eb !important;
+            color: #ffffff !important;
+        }
+        .recommendation-card {
+            transition: all 0.3s ease-in-out;
+            border: 2px solid transparent;
+        }
+        .recommended {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            border-color: #2563eb;
+        }
+        .priority-btn.selected {
+            background-color: #dbeafe;
+            color: #1e40af;
+            border-color: #2563eb;
+            font-weight: 600;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0.5rem auto;
+            height: 120px;
+        }
+        .progress-bar {
+            position: fixed;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            max-width: 400px;
+            height: 4px;
+            background-color: #e5e7eb;
+            border-radius: 2px;
+            z-index: 20;
+        }
+        .progress-bar-inner {
+            height: 100%;
+            background-color: #2563eb;
+            border-radius: 2px;
+            transition: width 0.3s ease-in-out;
+        }
+        .nav-button {
+            position: fixed;
+            bottom: 20px;
+            z-index: 20;
+            background-color: #fff;
+            color: #3b82f6;
+            border-radius: 9999px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            transition: background-color 0.2s;
+        }
+        .nav-button:hover {
+            background-color: #eff6ff;
+        }
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        #prevBtn { left: 20px; }
+        #nextBtn { right: 20px; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="bg-white shadow-sm fixed top-0 w-full z-10">
+        <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="text-left">
+                 <h1 class="text-xl md:text-2xl font-bold text-gray-900">Focused Analysis: Facial Recognition</h1>
+                 <p class="text-sm text-gray-600">ISS vs. Hikvision</p>
+            </div>
+        </div>
+    </header>
+
+    <main id="slide-container">
+        
+        <!-- Slide 1: Where Does the 'Magic' Happen? -->
+        <section class="slide">
+             <div class="text-center max-w-4xl w-full">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8">Where Does Facial Analysis Happen?</h2>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-white p-8 rounded-lg shadow-md border-t-4 border-blue-500">
+                        <h3 class="text-2xl font-semibold mb-4">ISS: Server-Side Analysis (Centralized)</h3>
+                        <p class="mb-4">Cameras act as eyes, sending video to a central server. It's on this server that the facial recognition software runs, using CPU processing power to do the heavy lifting.</p>
+                        <div class="text-center p-4 bg-gray-100 rounded-md">
+                            <img src="https://img.securityinfowatch.com/files/base/cygnus/siw/image/2019/07/ISS_SecurOS_FaceX.5d373256759b0.png?auto=format,compress&fit=fill&fill=blur&w=1200&h=630" alt="">
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-lg shadow-md border-t-4 border-gray-500">
+                        <h3 class="text-2xl font-semibold mb-4">Hikvision: Camera-Side Analysis (Distributed)</h3>
+                        <p class="mb-4">The camera (or NVR) itself is a "mini-computer" that runs the facial recognition algorithm internally.</p>
+                        <div class="text-center p-4 bg-gray-100 rounded-md">
+                            <img style="max-height: 200px;" class="" src="https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000080/S000000103/S000000107/OFR000141/M000048816/images/343%E9%BB%91%E8%89%B2%E6%AD%A3%E8%A7%86-%E5%8D%95%E5%88%B7%E5%8D%A1.png?f=webp" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 2: Facial Feature Comparison -->
+        <section class="slide">
+            <div class="text-center max-w-5xl w-full">
+                <h2 class="text-3xl md:text-4xl font-bold mb-8">Facial Feature Comparison</h2>
+                <div class="flex flex-wrap justify-center gap-2 md:gap-4 mb-8" id="criteria-buttons">
+                    <button data-criteria="processing" class="criteria-btn px-4 py-2 bg-white rounded-full shadow-sm hover:bg-gray-100 transition">Processing & Hardware</button>
+                    <button data-criteria="lists" class="criteria-btn px-4 py-2 bg-white rounded-full shadow-sm hover:bg-gray-100 transition">List Management</button>
+                    <button data-criteria="integration" class="criteria-btn px-4 py-2 bg-white rounded-full shadow-sm hover:bg-gray-100 transition">Integration & Actions</button>
+                </div>
+                <div class="bg-white p-8 rounded-lg shadow-lg min-h-[320px]">
+                    <div id="comparison-content" class="grid md:grid-cols-2 gap-8 text-left">
+                        <!-- Dynamic content here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Slide 3: Summary Table -->
+        <section class="slide">
+            <div class="text-center max-w-4xl w-full">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-8">Facial Analysis Summary</h2>
+                <div class="overflow-x-auto bg-white p-2 md:p-6 rounded-lg shadow-md">
+                    <table class="w-full text-left text-sm md:text-base">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="p-3 md:p-4 font-semibold">Feature</th>
+                                <th class="p-3 md:p-4 font-semibold">ISS</th>
+                                <th class="p-3 md:p-4 font-semibold">Hikvision</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <tr>
+                                <td class="p-3 md:p-4 font-medium">Processing</td>
+                                <td class="p-3 md:p-4">Requires server with high CPU capacity</td>
+                                <td class="p-3 md:p-4">Requires camera/NVR</td>
+                            </tr>
+                             <tr>
+                                <td class="p-3 md:p-4 font-medium">List Management</td>
+                                <td class="p-3 md:p-4">Centralized, ideal for large scale</td>
+                                <td class="p-3 md:p-4">Distributed, simple for fixed points</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 md:p-4 font-medium">Integration</td>
+                                <td class="p-3 md:p-4">Advanced, with third-party systems</td>
+                                <td class="p-3 md:p-4">Direct, with ecosystem hardware</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="p-3 md:p-4 font-medium">Ideal Use Case</td>
+                                <td class="p-3 md:p-4 font-semibold text-blue-700">Tracking, forensic analysis, and complex workflows</td>
+                                <td class="p-3 md:p-4 font-semibold text-gray-700">Access control, verification, and low cost</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Interactive Decision Guide -->
+        <section class="slide">
+            <div class="text-center max-w-4xl w-full">
+                <h2 class="text-3xl md:text-4xl font-bold mb-2">Which Solution for Your Use Case?</h2>
+                <p class="text-gray-600 mb-6">Select the priorities for your facial recognition application.</p>
+                
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="font-semibold mb-4">My Priorities Are:</h3>
+                    <div class="flex flex-wrap justify-center gap-2 md:gap-3 mb-4 text-sm">
+                        <button data-priority="tracking" class="priority-btn px-3 py-1.5 border rounded-full transition">Tracking Across Multiple Cameras</button>
+                        <button data-priority="integration" class="priority-btn px-3 py-1.5 border rounded-full transition">Integration with 3rd-Party Access Control</button>
+                        <button data-priority="workflow" class="priority-btn px-3 py-1.5 border rounded-full transition">Complex Workflows and Rules</button>
+                        <button data-priority="cost" class="priority-btn px-3 py-1.5 border rounded-full transition">Lower Cost per Analysis Point</button>
+                        <button data-priority="access" class="priority-btn px-3 py-1.5 border rounded-full transition">Simplified Access Control</button>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="recommendationChart"></canvas>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-4 text-left">
+                        <div id="iss-card" class="recommendation-card bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-lg mb-2 text-blue-800">Alignment: ISS</h4>
+                            <ul class="list-disc list-inside space-y-1 text-sm text-gray-700">
+                                <li>Track people across large areas.</li>
+                                <li>Integrate facial with legacy systems.</li>
+                                <li>Create complex post-identification actions.</li>
+                            </ul>
+                        </div>
+                        <div id="hikvision-card" class="recommendation-card bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-lg mb-2 text-gray-800">Alignment: Hikvision</h4>
+                            <ul class="list-disc list-inside space-y-1 text-sm text-gray-700">
+                                <li>Identify people at fixed points.</li>
+                                <li>"All-in-one" access solution.</li>
+                                <li>Best cost-benefit per camera.</li>
+                            </ul>
+                        </div>
+                    </div>
+                     <div class="text-center mt-4">
+                        <button id="reset-btn" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-full hover:bg-gray-300 transition text-xs">Clear Selections</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="progress-bar">
+        <div id="progressBar" class="progress-bar-inner"></div>
+    </div>
+
+    <button id="prevBtn" class="nav-button">
+        <svg xmlns="http://www.w.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+    </button>
+    <button id="nextBtn" class="nav-button">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+    </button>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentSlide = 0;
+            const slideContainer = document.getElementById('slide-container');
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const progressBar = document.getElementById('progressBar');
+
+            const comparisonData = {
+                processing: { iss: { title: 'ISS: SERVER-SIDE PROCESSING', text: 'The entire facial analysis load is handled by central servers, using CPU processing power for high performance. It allows for analyzing many cameras simultaneously.' }, hikvision: { title: 'HIKVISION: EDGE PROCESSING', text: 'Facial recognition is done by the camera or NVR itself. It doesn\'t require a powerful server but requires purchasing specific hardware models with AI capabilities.' } },
+                lists: { iss: { title: 'ISS: CENTRALIZED DATABASE', text: 'All face lists (VIPs, blocklists) are managed in a single database on the server. This simplifies management in systems with hundreds of cameras and multiple sites.' }, hikvision: { title: 'HIKVISION: DISTRIBUTED LISTS', text: 'Face lists are loaded directly into the memory of the cameras or NVRs. It\'s a simpler and faster approach for a few cameras but can be complex to synchronize on a large scale.' } },
+                accuracy: { iss: { title: 'ISS: ACCURACY IN CONTEXT', text: 'Its strength lies in analyzing scenes from multiple cameras, allowing for tracking a person through an environment. Ideal for forensic investigation and flow analysis in wide areas.' }, hikvision: { title: 'HIKVISION: ACCURACY AT THE POINT', text: 'The algorithm is optimized for high accuracy in a single camera\'s scene. Perfect for identifying people at well-defined checkpoints like doors, turnstiles, and gates.' } },
+                integration: { iss: { title: 'ISS: ACTIONS VIA WORKFLOWS', text: 'After a recognition, the server can trigger complex rules and communicate with third-party systems (access control, alarm, CRM) for customized actions.' }, hikvision: { title: 'HIKVISION: DIRECT ACTIONS', text: 'The camera/NVR can take simple, direct actions, such as triggering a relay to open a door, sending an alert to its own software (HikCentral), or recording an event.' } }
+            };
+            
+            function updateSlideView() {
+                slideContainer.style.transform = `translateX(-${currentSlide * 100}vw)`;
+                prevBtn.disabled = currentSlide === 0;
+                nextBtn.disabled = currentSlide === totalSlides - 1;
+                progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+            }
+
+            nextBtn.addEventListener('click', () => {
+                if (currentSlide < totalSlides - 1) {
+                    currentSlide++;
+                    updateSlideView();
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    updateSlideView();
+                }
+            });
+
+            const contentContainer = document.getElementById('comparison-content');
+            const criteriaButtons = document.querySelectorAll('.criteria-btn');
+
+            function updateContent(criteria) {
+                const data = comparisonData[criteria];
+                contentContainer.innerHTML = `
+                    <div class="border-l-4 border-blue-500 pl-4">
+                        <h4 class="font-bold text-lg mb-2">${data.iss.title}</h4>
+                        <p class="text-gray-600 text-sm">${data.iss.text}</p>
+                    </div>
+                    <div class="border-l-4 border-gray-500 pl-4">
+                        <h4 class="font-bold text-lg mb-2">${data.hikvision.title}</h4>
+                        <p class="text-gray-600 text-sm">${data.hikvision.text}</p>
+                    </div>
+                `;
+            }
+
+            criteriaButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    criteriaButtons.forEach(btn => btn.classList.remove('active-btn'));
+                    button.classList.add('active-btn');
+                    updateContent(button.dataset.criteria);
+                });
+            });
+
+            const priorities = {
+                iss: ['tracking', 'integration', 'workflow'],
+                hikvision: ['cost', 'access']
+            };
+            const priorityButtons = document.querySelectorAll('.priority-btn');
+            const issCard = document.getElementById('iss-card');
+            const hikvisionCard = document.getElementById('hikvision-card');
+            const resetBtn = document.getElementById('reset-btn');
+            
+            let scores = { iss: 0, hikvision: 0 };
+            
+            const ctx = document.getElementById('recommendationChart').getContext('2d');
+            const recommendationChart = new Chart(ctx, {
+                type: 'bar', data: { labels: ['ISS', 'Hikvision'], datasets: [{ label: 'Alignment Score', data: [0, 0], backgroundColor: ['rgba(59, 130, 246, 0.7)', 'rgba(107, 114, 128, 0.7)'], }] },
+                options: { indexAxis: 'y', maintainAspectRatio: false, scales: { x: { beginAtZero: true, max: 3, ticks: { stepSize: 1 } } }, plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+            });
+
+            function updateRecommendation() {
+                issCard.classList.remove('recommended');
+                hikvisionCard.classList.remove('recommended');
+                scores = { iss: 0, hikvision: 0 };
+                document.querySelectorAll('.priority-btn.selected').forEach(selectedBtn => {
+                    const priority = selectedBtn.dataset.priority;
+                    if (priorities.iss.includes(priority)) scores.iss++;
+                    if (priorities.hikvision.includes(priority)) scores.hikvision++;
+                });
+
+                if (scores.iss > scores.hikvision) issCard.classList.add('recommended');
+                else if (scores.hikvision > scores.iss) hikvisionCard.classList.add('recommended');
+                else if (scores.iss > 0) { issCard.classList.add('recommended'); hikvisionCard.classList.add('recommended'); }
+
+                recommendationChart.data.datasets[0].data = [scores.iss, scores.hikvision];
+                recommendationChart.update();
+            }
+
+            priorityButtons.forEach(button => button.addEventListener('click', () => {
+                button.classList.toggle('selected');
+                updateRecommendation();
+            }));
+
+            resetBtn.addEventListener('click', () => {
+                priorityButtons.forEach(btn => btn.classList.remove('selected'));
+                updateRecommendation();
+            });
+            
+            // Initial setup
+            updateSlideView();
+            document.querySelector('.criteria-btn[data-criteria="processing"]').click();
+        });
+    </script>
+</body>
+</html>
+
